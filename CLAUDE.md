@@ -27,6 +27,8 @@
 
 **Serena MCP サーバーの活用**: 大規模なコードベース探索やシンボル検索では serena MCP を積極的に利用し、開発効率を最大化してください。
 
+**WebView専用エージェントの活用**: WebViewコンポーネントの作成・編集・修正が必要な場合は、必ず`webview-frontend-developer`エージェントを使用してください。このエージェントはReact + TypeScript + VSCode WebView APIに特化した最適化を提供します。
+
 ## 開発コマンド
 
 ### 基本開発
@@ -138,7 +140,8 @@ const service = new CommentService(mockFileRepository);
 2. **実装**: コード変更・ファイル作成
 3. **テスト作成**（新機能の場合）
 4. **品質チェック**: `test-quality-checker` agentで品質保証
-5. **git commit**: 全チェック通過後
+5. **WebView開発**: フロントエンド作業は`webview-frontend-developer` agentを使用
+6. **git commit**: 全チェック通過後
 
 **コミット前必須チェック:**
 「コミット前に品質チェックをお願いします」→ `npm run check-all` 自動実行
