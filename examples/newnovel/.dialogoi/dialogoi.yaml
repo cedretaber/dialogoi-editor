@@ -1,0 +1,27 @@
+title: テスト小説
+author: テスト作者
+created_at: '2025-08-05T10:42:09.747Z'
+tags:
+  - テストタグ
+updated_at: '2025-08-05T10:42:10.270Z'
+project_settings:
+  readme_filename: README.md
+  exclude_patterns:
+    - .*
+    - .DS_Store
+    - Thumbs.db
+    - desktop.ini
+    - $RECYCLE.BIN
+    - .Trash
+    - .git
+    - .gitignore
+    - .hg
+    - .svn
+    - '*.tmp'
+    - '*.temp'
+    - '*.log'
+    - '*.bak'
+    - '*.old'
+    - node_modules
+    - dist
+    - build

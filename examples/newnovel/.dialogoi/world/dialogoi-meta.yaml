@@ -1,0 +1,10 @@
+readme: README.md
+files:
+  - name: academy.md
+    type: setting
+    hash: default-hash
+    tags: []
+  - name: magic_system.md
+    type: setting
+    hash: default-hash
+    tags: []

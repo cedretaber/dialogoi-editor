@@ -1,6 +1,7 @@
 import { FileRepository } from '../repositories/FileRepository.js';
 import { MetaYamlService } from './MetaYamlService.js';
 import { FileChangeNotificationService } from './FileChangeNotificationService.js';
+import { DialogoiYamlService } from './DialogoiYamlService.js';
 import { DialogoiTreeItem, ContentItem, SettingItem } from '../models/DialogoiTreeItem.js';
 import { MetaYaml } from '../models/MetaYaml.js';
 import { Logger } from '../utils/Logger.js';
@@ -34,6 +35,7 @@ export class FileTypeConversionService {
     private fileRepository: FileRepository,
     private metaYamlService: MetaYamlService,
     private fileChangeNotificationService: FileChangeNotificationService,
+    private dialogoiYamlService: DialogoiYamlService,
   ) {}
 
   /**
@@ -235,27 +237,9 @@ export class FileTypeConversionService {
       }
     }
 
-    // プロジェクトルートを見つける
-    let currentDir = directoryPath;
-    let projectRoot: string | null = null;
-
-    logger.debug(`[FileTypeConversion] プロジェクトルート検索開始: ${currentDir}`);
-
-    while (currentDir !== path.dirname(currentDir)) {
-      const dialogoiYamlPath = path.join(currentDir, 'dialogoi.yaml');
-      const dialogoiYamlUri = this.fileRepository.createFileUri(dialogoiYamlPath);
-
-      const exists = await this.fileRepository.existsAsync(dialogoiYamlUri);
-      logger.debug(`[FileTypeConversion] dialogoi.yaml確認: ${dialogoiYamlPath} -> ${exists}`);
-
-      if (exists) {
-        projectRoot = currentDir;
-        break;
-      }
-
-      currentDir = path.dirname(currentDir);
-    }
-
+    // プロジェクトルートを見つける（DialogoiYamlServiceに委譲）
+    logger.debug(`[FileTypeConversion] プロジェクトルート検索開始: ${directoryPath}`);
+    const projectRoot = await this.dialogoiYamlService.findProjectRootAsync(absoluteFilePath);
     logger.debug(`[FileTypeConversion] プロジェクトルート検索結果: ${projectRoot}`);
 
     if (projectRoot === null || projectRoot === undefined || projectRoot === '') {
@@ -357,21 +341,8 @@ export class FileTypeConversionService {
   private async findContainingMetaYaml(
     absoluteFilePath: string,
   ): Promise<{ dirPath: string; metaYaml: MetaYaml } | null> {
-    // プロジェクトルートを見つける
-    let currentDir = path.dirname(absoluteFilePath);
-    let projectRoot: string | null = null;
-
-    while (currentDir !== path.dirname(currentDir)) {
-      const dialogoiYamlPath = path.join(currentDir, 'dialogoi.yaml');
-      const dialogoiYamlUri = this.fileRepository.createFileUri(dialogoiYamlPath);
-
-      if (await this.fileRepository.existsAsync(dialogoiYamlUri)) {
-        projectRoot = currentDir;
-        break;
-      }
-
-      currentDir = path.dirname(currentDir);
-    }
+    // プロジェクトルートを見つける（DialogoiYamlServiceに委譲）
+    const projectRoot = await this.dialogoiYamlService.findProjectRootAsync(absoluteFilePath);
 
     if (projectRoot === null || projectRoot === undefined || projectRoot === '') {
       return null;
@@ -412,9 +383,14 @@ export class FileTypeConversionService {
     for (const item of metaYaml.files) {
       if (item.type === 'subdirectory') {
         const subDirPath = path.join(currentDir, item.name);
-        const subRelativePath = path.relative(item.name, targetRelativePath);
-
-        if (!subRelativePath.startsWith('..')) {
+        
+        // targetRelativePathがこのサブディレクトリ内にあるかチェック
+        const startsWithSep = targetRelativePath.startsWith(item.name + path.sep);
+        const startsWithSlash = targetRelativePath.startsWith(item.name + '/');
+        
+        if (startsWithSep || startsWithSlash) {
+          // サブディレクトリ内での相対パスを計算
+          const subRelativePath = targetRelativePath.substring(item.name.length + 1);
           const result = await this.searchContainingMetaYaml(subDirPath, subRelativePath);
           if (result) {
             return result;

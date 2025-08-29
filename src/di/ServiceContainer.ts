@@ -367,10 +367,12 @@ export class ServiceContainer implements IServiceContainer {
       const fileRepository = this.getFileRepository();
       const metaYamlService = this.getMetaYamlService();
       const fileChangeNotificationService = this.getFileChangeNotificationService();
+      const dialogoiYamlService = this.getDialogoiYamlService();
       this.fileTypeConversionService = new FileTypeConversionService(
         fileRepository,
         metaYamlService,
         fileChangeNotificationService,
+        dialogoiYamlService,
       );
     }
     return this.fileTypeConversionService;

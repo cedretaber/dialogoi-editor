@@ -4,6 +4,7 @@ import { FileTypeConversionService } from './FileTypeConversionService.js';
 import { FileRepository } from '../repositories/FileRepository.js';
 import { MetaYamlService } from './MetaYamlService.js';
 import { FileChangeNotificationService } from './FileChangeNotificationService.js';
+import { DialogoiYamlService } from './DialogoiYamlService.js';
 import { Uri } from '../interfaces/Uri.js';
 import { MetaYaml } from '../models/MetaYaml.js';
 import * as path from 'path';
@@ -13,6 +14,7 @@ describe('FileTypeConversionService テストスイート', () => {
   let mockFileRepository: MockProxy<FileRepository>;
   let mockMetaYamlService: MockProxy<MetaYamlService>;
   let mockFileChangeNotificationService: MockProxy<FileChangeNotificationService>;
+  let mockDialogoiYamlService: MockProxy<DialogoiYamlService>;
   let fileSystem: Map<string, string>;
   let directories: Set<string>;
 
@@ -25,6 +27,7 @@ describe('FileTypeConversionService テストスイート', () => {
     mockFileRepository = mock<FileRepository>();
     mockMetaYamlService = mock<MetaYamlService>();
     mockFileChangeNotificationService = mock<FileChangeNotificationService>();
+    mockDialogoiYamlService = mock<DialogoiYamlService>();
 
     // モックの設定
     setupMocks();
@@ -33,6 +36,7 @@ describe('FileTypeConversionService テストスイート', () => {
       mockFileRepository,
       mockMetaYamlService,
       mockFileChangeNotificationService,
+      mockDialogoiYamlService,
     );
   });
 
@@ -89,6 +93,20 @@ describe('FileTypeConversionService テストスイート', () => {
         return Promise.resolve(true);
       },
     );
+
+    // DialogoiYamlService のモック
+    mockDialogoiYamlService.findProjectRootAsync.mockImplementation((startPath: string) => {
+      // テスト用の簡単な実装：.dialogoi/dialogoi.yamlが存在するディレクトリを探す
+      let currentDir = path.dirname(startPath);
+      while (currentDir !== path.dirname(currentDir)) {
+        const dialogoiYamlPath = path.join(currentDir, '.dialogoi', 'dialogoi.yaml');
+        if (fileSystem.has(dialogoiYamlPath)) {
+          return Promise.resolve(currentDir);
+        }
+        currentDir = path.dirname(currentDir);
+      }
+      return Promise.resolve(null);
+    });
   }
 
   function createDirectoryForTest(dirPath: string): void {
@@ -109,8 +127,10 @@ describe('FileTypeConversionService テストスイート', () => {
       createDirectoryForTest(testDir);
       createFileForTest(absoluteFilePath, 'Chapter 1 content');
 
-      // dialogoi.yamlを作成（プロジェクトルート検出のため）
-      const dialogoiYamlPath = `${testDir}/dialogoi.yaml`;
+      // .dialogoi/dialogoi.yamlを作成（プロジェクトルート検出のため）
+      const dialogoiDirPath = `${testDir}/.dialogoi`;
+      const dialogoiYamlPath = `${dialogoiDirPath}/dialogoi.yaml`;
+      createDirectoryForTest(dialogoiDirPath);
       const dialogoiYamlContent = yaml.dump({
         title: 'テストプロジェクト',
         author: 'テスト著者',
@@ -170,8 +190,10 @@ describe('FileTypeConversionService テストスイート', () => {
       createDirectoryForTest(testDir);
       createFileForTest(absoluteFilePath, '# Character Info');
 
-      // dialogoi.yamlを作成（プロジェクトルート検出のため）
-      const dialogoiYamlPath = `${testDir}/dialogoi.yaml`;
+      // .dialogoi/dialogoi.yamlを作成（プロジェクトルート検出のため）
+      const dialogoiDirPath = `${testDir}/.dialogoi`;
+      const dialogoiYamlPath = `${dialogoiDirPath}/dialogoi.yaml`;
+      createDirectoryForTest(dialogoiDirPath);
       const dialogoiYamlContent = yaml.dump({
         title: 'テストプロジェクト',
         author: 'テスト著者',
@@ -230,8 +252,10 @@ describe('FileTypeConversionService テストスイート', () => {
       createDirectoryForTest(testDir);
       createFileForTest(absoluteFilePath, 'Chapter 1 content');
 
-      // dialogoi.yamlを作成（プロジェクトルート検出のため）
-      const dialogoiYamlPath = `${testDir}/dialogoi.yaml`;
+      // .dialogoi/dialogoi.yamlを作成（プロジェクトルート検出のため）
+      const dialogoiDirPath = `${testDir}/.dialogoi`;
+      const dialogoiYamlPath = `${dialogoiDirPath}/dialogoi.yaml`;
+      createDirectoryForTest(dialogoiDirPath);
       const dialogoiYamlContent = yaml.dump({
         title: 'テストプロジェクト',
         author: 'テスト著者',
@@ -295,8 +319,10 @@ describe('FileTypeConversionService テストスイート', () => {
       createDirectoryForTest(testDir);
       createFileForTest(absoluteFilePath, 'Chapter 1 content');
 
-      // dialogoi.yamlを作成（プロジェクトルート検出のため）
-      const dialogoiYamlPath = `${testDir}/dialogoi.yaml`;
+      // .dialogoi/dialogoi.yamlを作成（プロジェクトルート検出のため）
+      const dialogoiDirPath = `${testDir}/.dialogoi`;
+      const dialogoiYamlPath = `${dialogoiDirPath}/dialogoi.yaml`;
+      createDirectoryForTest(dialogoiDirPath);
       const dialogoiYamlContent = yaml.dump({
         title: 'テストプロジェクト',
         author: 'テスト著者',
@@ -323,8 +349,10 @@ describe('FileTypeConversionService テストスイート', () => {
       createDirectoryForTest(testDir);
       createFileForTest(absoluteFilePath, 'Unregistered content');
 
-      // dialogoi.yamlを作成（プロジェクトルート検出のため）
-      const dialogoiYamlPath = `${testDir}/dialogoi.yaml`;
+      // .dialogoi/dialogoi.yamlを作成（プロジェクトルート検出のため）
+      const dialogoiDirPath = `${testDir}/.dialogoi`;
+      const dialogoiYamlPath = `${dialogoiDirPath}/dialogoi.yaml`;
+      createDirectoryForTest(dialogoiDirPath);
       const dialogoiYamlContent = yaml.dump({
         title: 'テストプロジェクト',
         author: 'テスト著者',
@@ -372,8 +400,10 @@ describe('FileTypeConversionService テストスイート', () => {
       createDirectoryForTest(testDir);
       createDirectoryForTest(absoluteDirPath);
 
-      // dialogoi.yamlを作成（プロジェクトルート検出のため）
-      const dialogoiYamlPath = `${testDir}/dialogoi.yaml`;
+      // .dialogoi/dialogoi.yamlを作成（プロジェクトルート検出のため）
+      const dialogoiDirPath = `${testDir}/.dialogoi`;
+      const dialogoiYamlPath = `${dialogoiDirPath}/dialogoi.yaml`;
+      createDirectoryForTest(dialogoiDirPath);
       const dialogoiYamlContent = yaml.dump({
         title: 'テストプロジェクト',
         author: 'テスト著者',
@@ -404,6 +434,142 @@ describe('FileTypeConversionService テストスイート', () => {
       expect(result.success).toBe(false);
       expect(result.message.includes('ディレクトリの種別は変更できません')).toBeTruthy();
       expect(result.errors && result.errors.length > 0).toBeTruthy();
+    });
+  });
+
+  describe('convertFileType - サブディレクトリ内ファイル', () => {
+    it('サブディレクトリ内ファイルの種別変更が成功する', async () => {
+      const testDir = '/test/project';
+      const subDir = 'notes';
+      const fileName = 'note1.txt';
+      const subDirPath = `${testDir}/${subDir}`;
+      const absoluteFilePath = `${subDirPath}/${fileName}`;
+
+      // テスト環境を準備
+      createDirectoryForTest(testDir);
+      createDirectoryForTest(subDirPath);
+      createFileForTest(absoluteFilePath, 'Note content');
+      const dialogoiDirPath = `${testDir}/.dialogoi`;
+      createDirectoryForTest(dialogoiDirPath);
+      createFileForTest(`${dialogoiDirPath}/dialogoi.yaml`, 'project: test');
+
+      // プロジェクトルートのmeta.yamlを作成（サブディレクトリを含む）
+      const rootMetaYaml = {
+        readme: 'README.md',
+        files: [
+          {
+            name: subDir,
+            type: 'subdirectory' as const,
+            path: subDir,
+          },
+        ],
+      };
+      createFileForTest(`${testDir}/.dialogoi-meta.yaml`, JSON.stringify(rootMetaYaml));
+
+      // サブディレクトリのmeta.yamlを作成
+      const subMetaYaml = {
+        readme: 'README.md',
+        files: [
+          {
+            name: fileName,
+            type: 'content' as const,
+            path: `${subDir}/${fileName}`,
+            hash: 'hash123',
+            tags: [],
+            references: [],
+            comments: `.${fileName}.comments.yaml`,
+            isUntracked: false,
+            isMissing: false,
+          },
+        ],
+      };
+      createFileForTest(`${subDirPath}/.dialogoi-meta.yaml`, JSON.stringify(subMetaYaml));
+
+      // 種別変更を実行
+      const result = await service.convertFileType(absoluteFilePath, 'setting');
+
+      // 結果を検証
+      expect(result.success).toBe(true);
+      expect(result.oldType).toBe('content');
+      expect(result.newType).toBe('setting');
+      expect(result.message).toContain('contentからsettingに変更しました');
+
+      // meta.yamlが更新されていることを確認
+      const updatedMetaYaml = await mockMetaYamlService.loadMetaYamlAsync(subDirPath);
+      expect(updatedMetaYaml).toBeTruthy();
+      expect(updatedMetaYaml!.files[0]!.type).toBe('setting');
+      expect(updatedMetaYaml!.files[0]!.name).toBe(fileName);
+    });
+
+    it('深い階層のサブディレクトリ内ファイルも種別変更できる', async () => {
+      const testDir = '/test/project';
+      const subDir1 = 'category';
+      const subDir2 = 'subcategory';
+      const fileName = 'deep_file.txt';
+      const deepDirPath = `${testDir}/${subDir1}/${subDir2}`;
+      const absoluteFilePath = `${deepDirPath}/${fileName}`;
+
+      // テスト環境を準備
+      createDirectoryForTest(testDir);
+      createDirectoryForTest(`${testDir}/${subDir1}`);
+      createDirectoryForTest(deepDirPath);
+      createFileForTest(absoluteFilePath, 'Deep content');
+      const dialogoiDirPath = `${testDir}/.dialogoi`;
+      createDirectoryForTest(dialogoiDirPath);
+      createFileForTest(`${dialogoiDirPath}/dialogoi.yaml`, 'project: test');
+
+      // プロジェクトルートのmeta.yamlを作成
+      const rootMetaYaml = {
+        readme: 'README.md',
+        files: [
+          {
+            name: subDir1,
+            type: 'subdirectory' as const,
+            path: subDir1,
+          },
+        ],
+      };
+      createFileForTest(`${testDir}/.dialogoi-meta.yaml`, JSON.stringify(rootMetaYaml));
+
+      // 中間ディレクトリのmeta.yamlを作成
+      const midMetaYaml = {
+        readme: 'README.md',
+        files: [
+          {
+            name: subDir2,
+            type: 'subdirectory' as const,
+            path: `${subDir1}/${subDir2}`,
+          },
+        ],
+      };
+      createFileForTest(`${testDir}/${subDir1}/.dialogoi-meta.yaml`, JSON.stringify(midMetaYaml));
+
+      // 深い階層のmeta.yamlを作成
+      const deepMetaYaml = {
+        readme: 'README.md',
+        files: [
+          {
+            name: fileName,
+            type: 'setting' as const,
+            path: `${subDir1}/${subDir2}/${fileName}`,
+            hash: 'hash456',
+            tags: [],
+            comments: `.${fileName}.comments.yaml`,
+            isUntracked: false,
+            isMissing: false,
+          },
+        ],
+      };
+      createFileForTest(`${deepDirPath}/.dialogoi-meta.yaml`, JSON.stringify(deepMetaYaml));
+
+      // 種別変更を実行
+      const result = await service.convertFileType(absoluteFilePath, 'content');
+
+      // 結果を検証
+      expect(result.success).toBe(true);
+      expect(result.oldType).toBe('setting');
+      expect(result.newType).toBe('content');
+      expect(result.message).toContain('settingからcontentに変更しました');
     });
   });
 

@@ -1,0 +1,15 @@
+readme: README.md
+files:
+  - name: chapters
+    type: subdirectory
+  - name: characters
+    type: subdirectory
+  - name: notes
+    type: subdirectory
+  - name: temp_notes.txt
+    type: content
+    hash: default-hash
+    tags: []
+    references: []
+  - name: world
+    type: subdirectory

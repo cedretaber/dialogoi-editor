@@ -1,0 +1,12 @@
+readme: README.md
+files:
+  - name: chapter01.txt
+    type: content
+    hash: default-hash
+    tags: []
+    references: []
+  - name: chapter02.txt
+    type: content
+    hash: default-hash
+    tags: []
+    references: []

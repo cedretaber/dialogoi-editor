@@ -1,0 +1,12 @@
+readme: README.md
+files:
+  - name: plot_outline.txt
+    type: content
+    hash: default-hash
+    tags: []
+    references: []
+  - name: writing_memo.txt
+    type: content
+    hash: default-hash
+    tags: []
+    references: []

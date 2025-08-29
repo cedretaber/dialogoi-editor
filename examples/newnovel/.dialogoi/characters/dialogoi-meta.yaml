@@ -1,0 +1,10 @@
+readme: README.md
+files:
+  - name: hanako.md
+    type: setting
+    hash: default-hash
+    tags: []
+  - name: protagonist.md
+    type: setting
+    hash: default-hash
+    tags: []
